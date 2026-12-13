@@ -40,6 +40,26 @@ done
 
 mkdir -p "${PLUGINS_DIR}"
 
+install_copy() {
+  mkdir -p "${TARGET_DIR}"
+  cp "${SCRIPT_DIR}/plugin.json" "${TARGET_DIR}/"
+  [ -f "${SCRIPT_DIR}/mcp_config.json" ] && cp "${SCRIPT_DIR}/mcp_config.json" "${TARGET_DIR}/"
+  [ -f "${SCRIPT_DIR}/README.md" ] && cp "${SCRIPT_DIR}/README.md" "${TARGET_DIR}/"
+  [ -f "${SCRIPT_DIR}/config.example.json" ] && cp "${SCRIPT_DIR}/config.example.json" "${TARGET_DIR}/"
+  cp -R "${SCRIPT_DIR}/rules" "${TARGET_DIR}/"
+  cp -R "${SCRIPT_DIR}/skills" "${TARGET_DIR}/"
+  [ -d "${SCRIPT_DIR}/scripts" ] && cp -R "${SCRIPT_DIR}/scripts" "${TARGET_DIR}/"
+  [ -d "${SCRIPT_DIR}/mcp" ] && cp -R "${SCRIPT_DIR}/mcp" "${TARGET_DIR}/"
+  if [ -d "${SCRIPT_DIR}/ui" ]; then
+    mkdir -p "${TARGET_DIR}/ui"
+    [ -f "${SCRIPT_DIR}/ui/settings-app.html" ] && cp "${SCRIPT_DIR}/ui/settings-app.html" "${TARGET_DIR}/ui/"
+  fi
+  [ -d "${SCRIPT_DIR}/assets" ] && cp -R "${SCRIPT_DIR}/assets" "${TARGET_DIR}/"
+  [ -f "${TARGET_DIR}/scripts/resolve-config.sh" ] && chmod +x "${TARGET_DIR}/scripts/resolve-config.sh"
+  [ -f "${TARGET_DIR}/mcp/server.py" ] && chmod +x "${TARGET_DIR}/mcp/server.py"
+  echo "✓ Installed ${PLUGIN_NAME} to ${TARGET_DIR}"
+}
+
 if [ -L "${TARGET_DIR}" ] || [ -e "${TARGET_DIR}" ]; then
   if [ "${MODE}" = "link" ] && [ -L "${TARGET_DIR}" ] && [ "$(readlink "${TARGET_DIR}")" = "${SCRIPT_DIR}" ]; then
     echo "✓ ${PLUGIN_NAME} is already linked to ${SCRIPT_DIR}"
@@ -50,16 +70,7 @@ if [ -L "${TARGET_DIR}" ] || [ -e "${TARGET_DIR}" ]; then
       ln -s "${SCRIPT_DIR}" "${TARGET_DIR}"
       echo "✓ Symlinked ${PLUGIN_NAME} -> ${TARGET_DIR}"
     else
-      mkdir -p "${TARGET_DIR}"
-      cp "${SCRIPT_DIR}/plugin.json" "${TARGET_DIR}/"
-      [ -f "${SCRIPT_DIR}/README.md" ] && cp "${SCRIPT_DIR}/README.md" "${TARGET_DIR}/"
-      [ -f "${SCRIPT_DIR}/config.example.json" ] && cp "${SCRIPT_DIR}/config.example.json" "${TARGET_DIR}/"
-      cp -R "${SCRIPT_DIR}/rules" "${TARGET_DIR}/"
-      cp -R "${SCRIPT_DIR}/skills" "${TARGET_DIR}/"
-      [ -d "${SCRIPT_DIR}/scripts" ] && cp -R "${SCRIPT_DIR}/scripts" "${TARGET_DIR}/"
-      [ -d "${SCRIPT_DIR}/assets" ] && cp -R "${SCRIPT_DIR}/assets" "${TARGET_DIR}/"
-      [ -f "${TARGET_DIR}/scripts/resolve-config.sh" ] && chmod +x "${TARGET_DIR}/scripts/resolve-config.sh"
-      echo "✓ Installed ${PLUGIN_NAME} to ${TARGET_DIR}"
+      install_copy
     fi
   fi
 else
@@ -67,16 +78,7 @@ else
     ln -s "${SCRIPT_DIR}" "${TARGET_DIR}"
     echo "✓ Symlinked ${PLUGIN_NAME} -> ${TARGET_DIR}"
   else
-    mkdir -p "${TARGET_DIR}"
-    cp "${SCRIPT_DIR}/plugin.json" "${TARGET_DIR}/"
-    [ -f "${SCRIPT_DIR}/README.md" ] && cp "${SCRIPT_DIR}/README.md" "${TARGET_DIR}/"
-    [ -f "${SCRIPT_DIR}/config.example.json" ] && cp "${SCRIPT_DIR}/config.example.json" "${TARGET_DIR}/"
-    cp -R "${SCRIPT_DIR}/rules" "${TARGET_DIR}/"
-    cp -R "${SCRIPT_DIR}/skills" "${TARGET_DIR}/"
-    [ -d "${SCRIPT_DIR}/scripts" ] && cp -R "${SCRIPT_DIR}/scripts" "${TARGET_DIR}/"
-    [ -d "${SCRIPT_DIR}/assets" ] && cp -R "${SCRIPT_DIR}/assets" "${TARGET_DIR}/"
-    [ -f "${TARGET_DIR}/scripts/resolve-config.sh" ] && chmod +x "${TARGET_DIR}/scripts/resolve-config.sh"
-    echo "✓ Installed ${PLUGIN_NAME} to ${TARGET_DIR}"
+    install_copy
   fi
 fi
 
@@ -85,9 +87,9 @@ if [ "${INIT_CONFIG}" -eq 1 ] && [ -x "${TARGET_DIR}/scripts/resolve-config.sh" 
 fi
 
 echo ""
-echo "Done! Start a new turn in Antigravity and mention @gemini-gpt-flow to use it."
+echo "Done! Start a new turn in Antigravity:"
+echo "  - Mention @gemini-gpt-flow to run the dual-model workflow"
+echo "  - Open the visual settings panel from the sidebar / '+' pane menu, or ask '@gemini-gpt-flow 设置'"
 if [ ! -f "${USER_CONFIG}" ]; then
-  echo "Tip: Customize GPT model & reasoning effort anytime by running:"
-  echo "  ${TARGET_DIR}/scripts/resolve-config.sh --init"
-  echo "  # then edit ${USER_CONFIG}"
+  echo "  - Or run: ${TARGET_DIR}/scripts/resolve-config.sh --init"
 fi

@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini × GPT Flow Settings</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg-primary: var(--color-background-primary, #0f172a);
+      --bg-secondary: var(--color-background-secondary, #1e293b);
+      --bg-tertiary: var(--color-background-tertiary, #162033);
+      --text-primary: var(--color-text-primary, #f1f5f9);
+      --text-secondary: var(--color-text-secondary, #94a3b8);
+      --border-primary: var(--color-border-primary, rgba(148, 163, 184, 0.22));
+      --accent: var(--color-ring-primary, #38bdf8);
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --success: var(--color-text-success, #10b981);
+      --warning: var(--color-text-warning, #f59e0b);
+      --danger: var(--color-text-danger, #ef4444);
+      --font-ui: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-primary);
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .meta-tag {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-family: var(--font-mono);
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      border: 1px solid var(--border-primary);
+    }
+
+    .status-pill.synced {
+      color: var(--success);
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .status-pill.dirty {
+      color: var(--warning);
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .banner-warn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--warning);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      appearance: none;
+      border: 1px solid var(--border-primary);
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .field-hint {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-primary);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      appearance: none;
+      border: 1px solid var(--border-primary);
+      background: var(--bg-primary);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: var(--font-mono);
+    }
+
+    .chip.active {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 600;
+    }
+
+    .segment {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      background: var(--bg-primary);
+      padding: 4px;
+      border-radius: 9px;
+      border: 1px solid var(--border-primary);
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 6px 4px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #0b1120;
+      font-weight: 650;
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-primary);
+      border-radius: 8px;
+      padding: 3px 6px;
+    }
+
+    .step-btn {
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 6px;
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .step-val {
+      min-width: 20px;
+      text-align: center;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    .toggle-link {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 0;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .subcard {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-primary);
+      border-radius: 9px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .subcard-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .code-box {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-primary);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-primary);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .code-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .actions-left {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-primary);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0b1120;
+      border-color: transparent;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .hidden { display: none !important; }
+
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px);
+      transition: opacity 0.2s, transform 0.2s;
+      border: 1px solid var(--border-primary);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.ok { border-color: var(--success); color: var(--success); }
+    .toast.err { border-color: var(--danger); color: var(--danger); }
+    .toast.info { border-color: var(--accent); color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="title-group">
+        <h1>Gemini × GPT Flow 设置</h1>
+        <p class="subtitle">可视化配置 GPT（Codex CLI）模型、推理强度与互审轮次，升级插件不丢失</p>
+        <div class="meta-row">
+          <span class="meta-tag" id="configPath">~/.gemini/config/gemini-gpt-flow.json</span>
+          <span class="meta-tag" id="codexDefaultMeta">检测本机 Codex 默认中...</span>
+        </div>
+      </div>
+      <span id="dirtyBadge" class="status-pill synced">已同步</span>
+    </div>
+
+    <div id="envBanner" class="banner-warn hidden"></div>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">快速预设</h2>
+        <div class="presets">
+          <button type="button" class="preset-btn" id="presetStrict">极致严谨 (XHigh)</button>
+          <button type="button" class="preset-btn" id="presetBalanced">审核 XHigh · 执行 High</button>
+          <button type="button" class="preset-btn" id="presetAuto">跟随本机 Codex (Auto)</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="modelInput">
+          <span>全局默认 GPT 模型</span>
+          <span class="field-hint">填 auto 则沿用 ~/.codex/config.toml</span>
+        </label>
+        <div class="chips" id="modelChips"></div>
+        <input id="modelInput" type="text" placeholder="例如 gpt-6.2-sol 或 auto" />
+      </div>
+
+      <div class="field">
+        <div class="field-label">
+          <span>全局默认推理强度</span>
+          <span class="field-hint">model_reasoning_effort</span>
+        </div>
+        <div class="segment" id="effortSegment"></div>
+      </div>
+
+      <div class="row-between">
+        <div>
+          <div class="field-label">最大互审对抗轮次</div>
+          <div class="field-hint">超过轮次仍未收敛时自动暂停交由你直接拍板</div>
+        </div>
+        <div class="stepper">
+          <button type="button" class="step-btn" id="roundsMinus">−</button>
+          <span class="step-val" id="roundsValue">3</span>
+          <button type="button" class="step-btn" id="roundsPlus">+</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">分阶段差异化配置 & 附加参数</h2>
+        <button type="button" class="toggle-link" id="stageToggle" aria-expanded="false">
+          <span id="stageToggleLabel">展开分阶段覆盖（可选）</span>
+        </button>
+      </div>
+
+      <div id="stagePanel" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="grid-2">
+          <div class="subcard">
+            <div class="subcard-title">审核阶段（read-only）</div>
+            <div class="field">
+              <label class="field-label" for="reviewModelInput">模型覆盖</label>
+              <input id="reviewModelInput" type="text" placeholder="留空继承全局模型" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="reviewEffortSelect">强度覆盖</label>
+              <select id="reviewEffortSelect">
+                <option value="">继承全局强度</option>
+                <option value="low">low</option>
+                <option value="medium">medium</option>
+                <option value="high">high</option>
+                <option value="xhigh">xhigh</option>
+                <option value="auto">auto (跟随本机)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="subcard">
+            <div class="subcard-title">执行阶段（workspace-write）</div>
+            <div class="field">
+              <label class="field-label" for="execModelInput">模型覆盖</label>
+              <input id="execModelInput" type="text" placeholder="留空继承全局模型" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="execEffortSelect">强度覆盖</label>
+              <select id="execEffortSelect">
+                <option value="">继承全局强度</option>
+                <option value="low">low</option>
+                <option value="medium">medium</option>
+                <option value="high">high</option>
+                <option value="xhigh">xhigh</option>
+                <option value="auto">auto (跟随本机)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="extraArgsInput">
+            <span>附加 Codex 参数（extra_args）</span>
+            <span class="field-hint">可选，空格分隔</span>
+          </label>
+          <input id="extraArgsInput" type="text" placeholder="例如 --skip-git-repo-check" />
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">实时命令预览</h2>
+      <div>
+        <div class="code-label">只读审核（阶段 2a / 直通先审）</div>
+        <div class="code-box" id="previewReview"></div>
+      </div>
+      <div>
+        <div class="code-label">受控执行（阶段 S3）</div>
+        <div class="code-box" id="previewExec"></div>
+      </div>
+    </section>
+
+    <div class="actions">
+      <div class="actions-left">
+        <button type="button" class="btn" id="reloadBtn">重新读取</button>
+        <button type="button" class="btn" id="resetBtn">恢复默认</button>
+      </div>
+      <button type="button" class="btn btn-primary" id="saveBtn">保存配置</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module">
+/* __INLINED_APP_BUNDLE__ */
+  </script>
+</body>
+</html>

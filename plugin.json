@@ -1,8 +1,8 @@
 {
   "name": "gemini-gpt-flow",
   "displayName": "Gemini × GPT Flow",
-  "version": "0.2.0",
-  "description": "Gemini × GPT 双模型协同开发与对抗互审工作流插件（基于 Antigravity × Codex CLI）：严格触发门禁、完整闭环互审对抗与直通执行双模式、全过程人工拍板、可配置 GPT 模型与推理强度，以及只读/可写沙箱隔离执行。",
+  "version": "0.3.0",
+  "description": "Gemini × GPT 双模型协同开发与对抗互审工作流插件（基于 Antigravity × Codex CLI）：内置原生可视化配置面板与对话配置向导，支持严格触发门禁、完整闭环互审与直通执行双模式、全过程人工拍板及只读/可写沙箱隔离。",
   "logo": "assets/logo.svg",
   "author": {
     "name": "hellolml",
@@ -14,8 +14,8 @@
     "url": "https://github.com/hellolml/gemini-gpt-flow"
   },
   "suggestedPrompts": [
+    "@gemini-gpt-flow 打开可视化设置面板，配置 GPT 模型与推理强度",
     "@gemini-gpt-flow 用完整闭环模式重构当前项目的鉴权与权限模块",
-    "@gemini-gpt-flow 我已有现成方案，先让 Codex 只读审一遍方案再执行",
-    "@gemini-gpt-flow 这次审核用 gpt-6.2-sol xhigh、执行用 high，按下面方案直通执行"
+    "@gemini-gpt-flow 我已有现成方案，先让 Codex 只读审一遍方案再执行"
   ]
 }
