@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PLUGIN_NAME="codex-collab"
+PLUGIN_NAME="gemini-gpt-flow"
 PLUGINS_DIR="${HOME}/.gemini/config/plugins"
 TARGET_DIR="${PLUGINS_DIR}/${PLUGIN_NAME}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -20,8 +20,8 @@ for arg in "$@"; do
 Usage: ./install.sh [--copy | --link]
 
 Options:
-  --copy, -c   Copy plugin files to ~/.gemini/config/plugins/codex-collab (default, ideal for Release tarball/zip)
-  --link, -l   Symlink this repository to ~/.gemini/config/plugins/codex-collab (ideal for git clone & development)
+  --copy, -c   Copy plugin files to ~/.gemini/config/plugins/gemini-gpt-flow (default, ideal for Release tarball/zip)
+  --link, -l   Symlink this repository to ~/.gemini/config/plugins/gemini-gpt-flow (ideal for git clone & development)
 EOF
       exit 0
       ;;
@@ -57,4 +57,4 @@ else
 fi
 
 echo ""
-echo "Done! Start a new turn in Antigravity and mention @codex-collab to use it."
+echo "Done! Start a new turn in Antigravity and mention @gemini-gpt-flow to use it."

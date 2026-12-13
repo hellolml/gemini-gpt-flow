@@ -1,22 +1,22 @@
 ---
-name: codex-collab
-description: Gemini 与 Codex 双模式协同开发编排技能。支持完整闭环模式（Gemini 规划 + 人工审核 -> Codex ⇄ Gemini 多轮互审对抗与人话转译 + 人工审核 -> Codex 隔离执行 -> Gemini 验收）与直通执行模式（先审后执行 / 纯直通 + 轻量验收），强制统一 Codex 模型参数、只读/可写权限隔离与同仓库串行写约束。
+name: gemini-gpt-flow
+description: Gemini × GPT 双模型协同开发与对抗互审编排技能（基于 Antigravity × Codex CLI）。支持完整闭环模式（Gemini 规划 + 人工审核 -> Codex/GPT ⇄ Gemini 多轮互审对抗与人话转译 + 人工审核 -> Codex 隔离执行 -> Gemini 验收）与直通执行模式（先审后执行 / 纯直通 + 轻量验收），强制统一 Codex 模型参数、只读/可写权限隔离与同仓库串行写约束。
 ---
 
-# Codex Collab 协同编排指南
+# Gemini × GPT Flow 协同编排指南
 
-本技能定义 Gemini 与 Codex CLI 协同开发的标准编排流程、运行参数、权限隔离与全过程人工审核门禁。
+本技能定义 **Gemini（Antigravity 主控端）** 与 **GPT（通过 Codex CLI 协作 Agent）** 双模型协同开发的标准编排流程、运行参数、权限隔离与全过程人工审核门禁。
 
 ## 一、双运行模式选择
 
 进入本技能后，首先根据用户指令确定运行模式（若用户未明确说明，用 1 个简短问题确认即可）：
 
-1. **完整闭环模式**（默认用于 `@codex-collab` 发起的新需求、跨模块改造、复杂或高风险任务）：
-   `1. Gemini 规划 (+人审)` → `2. Codex ⇄ Gemini 互审对抗（每次人话转译 + 人审，直至一致）` → `3. Codex 执行` → `4. Gemini 验收`
-2. **直通执行模式**（适用于用户已有现成方案并要求交给 Codex 执行，跳过规划与多轮对抗）：
+1. **完整闭环模式**（默认用于 `@gemini-gpt-flow` 发起的新需求、跨模块改造、复杂或高风险任务）：
+   `1. Gemini 规划 (+人审)` → `2. Codex(GPT) ⇄ Gemini 互审对抗（每次人话转译 + 人审，直至一致）` → `3. Codex(GPT) 隔离执行` → `4. Gemini 验收`
+2. **直通执行模式**（适用于用户已有现成方案并要求交给 Codex / GPT 执行，跳过规划与多轮对抗）：
    先整理方案到 `codex-plan.md`，再按用户偏好走以下两条子路径之一：
-   - **先审后执行**：先让 Codex 只读审一遍方案（`-s read-only`）再决定是否执行。
-   - **纯直通执行**：跳过方案审核，直接交 Codex 执行。
+   - **先审后执行**：先让 Codex（GPT）只读审一遍方案（`-s read-only`）再决定是否执行。
+   - **纯直通执行**：跳过方案审核，直接交 Codex（GPT）执行。
    - 两条子路径均默认保留**轻量 Gemini 验收**（核查 `git diff` + 实测输出 + 可选 `codex exec review --uncommitted`）。
 
 ---
@@ -39,7 +39,7 @@ description: Gemini 与 Codex 双模式协同开发编排技能。支持完整�
 
 ### 3. 临时过程文件管理
 - 过程文件包括 `codex-plan.md`（实施方案）与 `gemini-review.md`（Gemini 审评与人话转译记录），以及可选的 `codex-review.md`（Codex 原始审核输出）。
-- 默认存放在当前会话的临时/产物目录（例如会话 Artifact 目录下的 `scratch/`，或 `/tmp/codex-collab/<task-id>/`），**绝不允许把这些过程文件误提交到目标业务仓库**。若因上下文需要临时放在仓库内，必须在验收阶段清理干净并确认 `git status` 无残留。
+- 默认存放在当前会话的临时/产物目录（例如会话 Artifact 目录下的 `scratch/`，或 `/tmp/gemini-gpt-flow/<task-id>/`），**绝不允许把这些过程文件误提交到目标业务仓库**。若因上下文需要临时放在仓库内，必须在验收阶段清理干净并确认 `git status` 无残留。
 
 ### 4. 标准命令模板
 
@@ -118,7 +118,7 @@ codex exec review \
    - 若用户提出修改意见 → 修订 `codex-plan.md` 后再次展示确认。
    - 仅在用户明确通过后，才进入阶段 2。
 
-### 阶段 2：Codex ⇄ Gemini 互审对抗（上限 2~3 轮）
+### 阶段 2：Codex(GPT) ⇄ Gemini 互审对抗（上限 2~3 轮）
 - **2a. Codex 只读审核**：
   - 使用只读审核模板调用 Codex（`-s read-only`, `gpt-6.2-sol`, `xhigh`）审查 `codex-plan.md`。
 - **2b. Gemini 审核与人话转译（写 `gemini-review.md` / 修订方案）**：
@@ -126,7 +126,7 @@ codex exec review \
     - 区分 **采纳**、**部分采纳**、**驳回（给出代码证据与技术理由）**；
     - 将审查判断写入 `gemini-review.md`，并将确认采纳的改动同步修订到 `codex-plan.md`。
   - **人话转译原则**：严禁把冗长晦涩的原始审查日志直接甩给用户。必须用直白、精炼的中文向用户讲清：
-    1. Codex 发现了什么核心问题（重点标出阻塞项/高风险）；
+    1. Codex（GPT）发现了什么核心问题（重点标出阻塞项/高风险）；
     2. 这个问题在实际运行中会导致什么后果；
     3. Gemini 的专业判断是什么（同意哪里、不同意哪里、原因是什么）；
     4. 方案准备怎么调整，以及有哪些需要用户拍板的取舍。
@@ -137,7 +137,7 @@ codex exec review \
     - 已达 2~3 轮仍有实质分歧，或遇到需求歧义/高风险取舍：不再无限拉锯，直接整理清晰选项交由用户拍板。
     - 当**双方一致且人工确认**，或**人工直接拍板**后，进入阶段 3（S3）。
 
-### 阶段 3：Codex 执行（S3，`-s workspace-write`）
+### 阶段 3：Codex(GPT) 执行（S3，`-s workspace-write`）
 1. 确认当前仓库没有其他正在运行的写模式 Codex 进程。
 2. 确认工作区干净或已记录原有未提交改动，避免混淆 diff。
 3. 使用受控执行模板调用 Codex（`-s workspace-write`）按批准的 `codex-plan.md` 实施代码改动。

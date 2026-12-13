@@ -1,21 +1,21 @@
 {
-  "name": "codex-collab",
-  "displayName": "Codex Collab",
+  "name": "gemini-gpt-flow",
+  "displayName": "Gemini × GPT Flow",
   "version": "0.1.0",
-  "description": "Gemini 与 Codex 双模式协同开发编排插件：严格触发门禁、完整闭环互审对抗与直通执行模式、全过程人工拍板，以及统一参数与只读/可写沙箱隔离执行。",
+  "description": "Gemini × GPT 双模型协同开发与对抗互审工作流插件（基于 Antigravity × Codex CLI）：严格触发门禁、完整闭环互审对抗与直通执行双模式、全过程人工拍板，以及统一参数与只读/可写沙箱隔离执行。",
   "logo": "assets/logo.svg",
   "author": {
     "name": "hellolml",
     "url": "https://github.com/hellolml"
   },
-  "homepage": "https://github.com/hellolml/codex-collab",
+  "homepage": "https://github.com/hellolml/gemini-gpt-flow",
   "repository": {
     "type": "git",
-    "url": "https://github.com/hellolml/codex-collab"
+    "url": "https://github.com/hellolml/gemini-gpt-flow"
   },
   "suggestedPrompts": [
-    "@codex-collab 用完整闭环模式重构当前项目的鉴权与权限模块",
-    "@codex-collab 我已有现成方案，先让 Codex 只读审一遍方案再执行",
-    "@codex-collab 按下面方案直通执行并完成验收"
+    "@gemini-gpt-flow 用完整闭环模式重构当前项目的鉴权与权限模块",
+    "@gemini-gpt-flow 我已有现成方案，先让 Codex 只读审一遍方案再执行",
+    "@gemini-gpt-flow 按下面方案直通执行并完成验收"
   ]
 }
