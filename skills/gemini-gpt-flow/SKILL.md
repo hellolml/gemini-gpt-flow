@@ -1,11 +1,11 @@
 ---
 name: gemini-gpt-flow
-description: Gemini × GPT 双模型协同开发与对抗互审编排技能（基于 Antigravity × Codex CLI）。支持完整闭环模式（Gemini 规划 + 人工审核 -> Codex/GPT ⇄ Gemini 多轮互审对抗与人话转译 + 人工审核 -> Codex 隔离执行 -> Gemini 验收）与直通执行模式（先审后执行 / 纯直通 + 轻量验收），强制统一 Codex 模型参数、只读/可写权限隔离与同仓库串行写约束。
+description: Gemini × GPT 双模型协同开发与对抗互审编排技能（基于 Antigravity × Codex CLI）。支持完整闭环模式（Gemini 规划 + 人工审核 -> Codex/GPT ⇄ Gemini 多轮互审对抗与人话转译 + 人工审核 -> Codex 隔离执行 -> Gemini 验收）与直通执行模式（先审后执行 / 纯直通 + 轻量验收），支持多层级可配置的 GPT 模型与推理强度，并强制只读/可写权限隔离与同仓库串行写约束。
 ---
 
 # Gemini × GPT Flow 协同编排指南
 
-本技能定义 **Gemini（Antigravity 主控端）** 与 **GPT（通过 Codex CLI 协作 Agent）** 双模型协同开发的标准编排流程、运行参数、权限隔离与全过程人工审核门禁。
+本技能定义 **Gemini（Antigravity 主控端）** 与 **GPT（通过 Codex CLI 协作 Agent）** 双模型协同开发的标准编排流程、可配置运行参数、权限隔离与全过程人工审核门禁。
 
 ## 一、双运行模式选择
 
@@ -21,21 +21,48 @@ description: Gemini × GPT 双模型协同开发与对抗互审编排技能（�
 
 ---
 
-## 二、统一 Codex 运行参数与隔离机制（强制）
+## 二、可配置的 Codex 运行参数与隔离机制
 
-所有 `codex exec` 调用必须严格遵守以下参数与安全隔离规则：
+### 1. 模型、推理强度与轮次解析（禁止写死，必须先解析配置）
 
-### 1. 强制统一参数
+**每次调用 Codex 前，必须先解析当前生效的配置**，并在向用户汇报阶段进展时注明实际使用的模型与推理强度。
+
+配置按以下优先级生效（从高到低）：
+1. **当次对话显式指定**（最高优先级）：用户在当前对话直接指定模型、推理强度（如 `low` / `medium` / `high` / `xhigh` / `auto`）或最大轮次（支持分别指定审核阶段和执行阶段）。
+2. **环境变量**：
+   - 通用：`GEMINI_GPT_FLOW_MODEL`、`GEMINI_GPT_FLOW_REASONING_EFFORT`、`GEMINI_GPT_FLOW_MAX_REVIEW_ROUNDS`
+   - 分阶段覆盖：`GEMINI_GPT_FLOW_REVIEW_MODEL` / `GEMINI_GPT_FLOW_REVIEW_EFFORT`、`GEMINI_GPT_FLOW_EXEC_MODEL` / `GEMINI_GPT_FLOW_EXEC_EFFORT`
+3. **项目级配置文件**：`<repo_root>/.gemini-gpt-flow.json`
+4. **用户级持久化配置**：`~/.gemini/config/gemini-gpt-flow.json`（插件升级时自动保留）
+5. **内置默认兜底**：`model = "gpt-6.2-sol"`、`reasoning_effort = "xhigh"`、`max_review_rounds = 3`
+
+> **特殊值 `"auto"` / `"default"`**：
+> - `model` 设为 `"auto"` 时省略 `-m` 参数，自动沿用用户本机 `~/.codex/config.toml` 的默认模型；
+> - `reasoning_effort` 设为 `"auto"` 时省略 `-c model_reasoning_effort=...`。
+
+**优先使用插件自带的配置解析脚本获取精确参数**（插件路径通常位于 `~/.gemini/config/plugins/gemini-gpt-flow/scripts/resolve-config.sh`）：
+
 ```bash
--m gpt-6.2-sol -c 'model_reasoning_effort="xhigh"' --ephemeral --color never
+# 查看当前生效的完整配置与来源（JSON）
+~/.gemini/config/plugins/gemini-gpt-flow/scripts/resolve-config.sh \
+  --phase review \
+  --repo "<repo_root>"
+
+# 直接获取可直接拼入 codex exec 的安全参数串（若用户当次有指定，传入 --model / --effort）
+REVIEW_FLAGS="$(~/.gemini/config/plugins/gemini-gpt-flow/scripts/resolve-config.sh --phase review --repo "<repo_root>" --format args)"
+EXEC_FLAGS="$(~/.gemini/config/plugins/gemini-gpt-flow/scripts/resolve-config.sh --phase exec --repo "<repo_root>" --format args)"
+DIFF_REVIEW_FLAGS="$(~/.gemini/config/plugins/gemini-gpt-flow/scripts/resolve-config.sh --phase diff-review --repo "<repo_root>" --format args)"
 ```
 
-### 2. 权限与并发隔离
+> 若用户希望永久修改默认模型或强度，可帮其运行 `resolve-config.sh --init` 生成 `~/.gemini/config/gemini-gpt-flow.json` 并按需修改，切勿擅自硬编码改动插件源码。
+
+### 2. 权限与并发隔离（强制）
 - **审核阶段固定只读**：任何方案审核或代码审查都必须固定 `-s read-only`，严禁授予写权限。
 - **执行阶段才开启可写**：仅在方案经过人工确认进入执行阶段（S3）时，才使用 `-s workspace-write`。
 - **禁止绕过沙箱**：严禁使用 `--dangerously-bypass-approvals-and-sandbox` 或 `-s danger-full-access`（除非用户在知悉风险后显式书面要求）。
 - **同仓库禁止并发写**：**同一 Git 仓库绝对禁止并发运行多个 `-s workspace-write` 的 Codex 进程**。多任务必须串行执行，或使用独立 `git worktree` / `--worktree` 物理隔离。
 - **显式指定工作目录**：每次调用必须传入 `-C <repo_root>`，避免路径漂移。
+- **强制非持久化会话**：所有调用始终携带 `--ephemeral`（`codex exec` 额外携带 `--color never`）。
 
 ### 3. 临时过程文件管理
 - 过程文件包括 `codex-plan.md`（实施方案）与 `gemini-review.md`（Gemini 审评与人话转译记录），以及可选的 `codex-review.md`（Codex 原始审核输出）。
@@ -45,15 +72,10 @@ description: Gemini × GPT 双模型协同开发与对抗互审编排技能（�
 
 **只读审核模板（阶段 2a / 直通先审）：**
 ```bash
-codex exec \
-  -C "<repo_root>" \
-  -m gpt-6.2-sol \
-  -c 'model_reasoning_effort="xhigh"' \
-  -s read-only \
-  --ephemeral \
-  --color never \
-  -o "<work_dir>/codex-review-r<N>.md" \
-  - <<'EOF'
+REVIEW_FLAGS="$(~/.gemini/config/plugins/gemini-gpt-flow/scripts/resolve-config.sh \
+  --phase review --repo "<repo_root>" --format args)"
+
+eval "codex exec -C \"<repo_root>\" -s read-only ${REVIEW_FLAGS} -o \"<work_dir>/codex-review-r<N>.md\" -" <<'EOF'
 请作为严格的代码与架构审查专家，结合仓库现有代码只读审阅以下实施方案。
 要求：
 1. 核对方案中涉及的文件路径、符号、接口假设是否与真实代码一致；
@@ -68,15 +90,10 @@ EOF
 
 **受控执行模板（阶段 S3）：**
 ```bash
-codex exec \
-  -C "<repo_root>" \
-  -m gpt-6.2-sol \
-  -c 'model_reasoning_effort="xhigh"' \
-  -s workspace-write \
-  --ephemeral \
-  --color never \
-  -o "<work_dir>/codex-exec-summary.md" \
-  - <<'EOF'
+EXEC_FLAGS="$(~/.gemini/config/plugins/gemini-gpt-flow/scripts/resolve-config.sh \
+  --phase exec --repo "<repo_root>" --format args)"
+
+eval "codex exec -C \"<repo_root>\" -s workspace-write ${EXEC_FLAGS} -o \"<work_dir>/codex-exec-summary.md\" -" <<'EOF'
 请严格按照已批准的实施方案完成代码修改与必要测试。
 要求：
 1. 严格遵守方案范围，不得顺手重构无关文件；
@@ -91,15 +108,11 @@ EOF
 
 **可选未提交变更审查模板（阶段 4 验收可选）：**
 ```bash
-codex exec review \
-  --uncommitted \
-  -m gpt-6.2-sol \
-  -c 'model_reasoning_effort="xhigh"' \
-  --ephemeral \
-  --color never \
-  -o "<work_dir>/codex-uncommitted-review.md"
+DIFF_REVIEW_FLAGS="$(~/.gemini/config/plugins/gemini-gpt-flow/scripts/resolve-config.sh \
+  --phase diff-review --repo "<repo_root>" --format args)"
+
+(cd "<repo_root>" && eval "codex exec review --uncommitted ${DIFF_REVIEW_FLAGS} -o \"<work_dir>/codex-uncommitted-review.md\"")
 ```
-> 注意：`codex exec review` 需在目标仓库目录执行（例如 `cd "<repo_root>" && codex exec review ...`）。
 
 ---
 
@@ -118,9 +131,9 @@ codex exec review \
    - 若用户提出修改意见 → 修订 `codex-plan.md` 后再次展示确认。
    - 仅在用户明确通过后，才进入阶段 2。
 
-### 阶段 2：Codex(GPT) ⇄ Gemini 互审对抗（上限 2~3 轮）
+### 阶段 2：Codex(GPT) ⇄ Gemini 互审对抗（上限由 `max_review_rounds` 控制，默认 2~3 轮）
 - **2a. Codex 只读审核**：
-  - 使用只读审核模板调用 Codex（`-s read-only`, `gpt-6.2-sol`, `xhigh`）审查 `codex-plan.md`。
+  - 先解析 `review` 阶段配置，使用只读审核模板调用 Codex（`-s read-only`）审查 `codex-plan.md`。
 - **2b. Gemini 审核与人话转译（写 `gemini-review.md` / 修订方案）**：
   - Gemini 结合代码库独立复核 Codex 的每条意见：
     - 区分 **采纳**、**部分采纳**、**驳回（给出代码证据与技术理由）**；
@@ -133,14 +146,14 @@ codex exec review \
 - **【人工审核门禁 2】**：
   - 展示人话转译后的双方意见与修订结果，**暂停并等待用户审核**。
   - **分支流转**：
-    - 双方尚未一致且需要复审（且当前轮次 ≤ 2~3 轮）：按用户指示调整后回到 **2a** 进行下一轮复审。
-    - 已达 2~3 轮仍有实质分歧，或遇到需求歧义/高风险取舍：不再无限拉锯，直接整理清晰选项交由用户拍板。
+    - 双方尚未一致且需要复审（且未超出 `max_review_rounds`）：按用户指示调整后回到 **2a** 进行下一轮复审。
+    - 已达轮次上限仍有实质分歧，或遇到需求歧义/高风险取舍：不再无限拉锯，直接整理清晰选项交由用户拍板。
     - 当**双方一致且人工确认**，或**人工直接拍板**后，进入阶段 3（S3）。
 
 ### 阶段 3：Codex(GPT) 执行（S3，`-s workspace-write`）
 1. 确认当前仓库没有其他正在运行的写模式 Codex 进程。
 2. 确认工作区干净或已记录原有未提交改动，避免混淆 diff。
-3. 使用受控执行模板调用 Codex（`-s workspace-write`）按批准的 `codex-plan.md` 实施代码改动。
+3. 解析 `exec` 阶段配置，使用受控执行模板调用 Codex（`-s workspace-write`）按批准的 `codex-plan.md` 实施代码改动。
 4. 收集 Codex 的执行输出与改动摘要，准备进入阶段 4。
 
 ### 阶段 4：Gemini 验收
@@ -149,10 +162,10 @@ codex exec review \
    - 是否混入无关改动、调试代码、敏感信息或临时过程文件；
    - 是否存在明显边界漏洞或回归风险。
 2. **核验实测输出**：亲自运行（或核对真实终端输出）测试、构建、类型检查或 lint 命令，绝不凭口头声明“已通过”放行。
-3. **可选二次审查**：若改动复杂或用户要求，在仓库目录执行 `codex exec review --uncommitted` 做最终 diff 复核。
+3. **可选二次审查**：若改动复杂或用户要求，在仓库目录使用 `diff-review` 参数执行 `codex exec review --uncommitted` 做最终 diff 复核。
 4. **问题闭环**：
    - 若验收发现问题：明确列出缺陷；轻微问题可直接修复并复测，较大问题回退给 Codex 修复后重新走阶段 4 验收。
-5. **汇报交付**：向用户清晰汇报最终改动文件清单、核心变更摘要、实测验证命令与结果，以及任何需要注意的后续事项。
+5. **汇报交付**：向用户清晰汇报最终改动文件清单、核心变更摘要、实际使用的模型/强度配置、实测验证命令与结果，以及任何需要注意的后续事项。
 
 ---
 
@@ -164,7 +177,7 @@ codex exec review \
    - 忠实保留用户既定决策，仅补全文件路径、清晰步骤与验收命令，不擅自推翻用户方案。
 2. **分支执行**：
    - **子路径 A：要求先审方案**
-     - 调用 Codex 只读审核（`-s read-only`, `gpt-6.2-sol`, `xhigh`）。
+     - 解析 `review` 阶段配置并调用 Codex 只读审核（`-s read-only`）。
      - 若结论为 `APPROVED` 且无阻塞问题 → 直接进入 **S3（Codex 执行）**。
      - 若发现阻塞漏洞或高风险 → 由 Gemini **人话转译**问题与影响，**暂停等待用户拍板**；用户确认（或调整方案）后再进入 **S3**。
    - **子路径 B：纯直通执行**
@@ -180,11 +193,12 @@ codex exec review \
 ### 必须暂停等待人工拍板的 4 类节点
 1. 完整闭环模式中，初版 `codex-plan.md` 产出后；
 2. 每次 Gemini 审核并人话转译 Codex 意见后；
-3. 任何阶段遇到需求歧义、双方实质分歧（或达到 2~3 轮上限未收敛）以及高风险/不可逆取舍时；
+3. 任何阶段遇到需求歧义、双方实质分歧（或达到 `max_review_rounds` 上限未收敛）以及高风险/不可逆取舍时；
 4. 直通先审模式下，Codex 发现阻塞漏洞或高风险问题时。
 
 ### 核心工程纪律
 - **只读与可写严格分离**：审核永不开写权限，执行严格限定单进程写。
+- **配置透明**：实际调用 Codex 前必须先解析配置，不暗中覆盖用户偏好。
 - **不盲从也不护短**：Gemini 审核 Codex 意见时必须基于真实代码事实判断，既不无脑附和，也不强行维护原方案。
 - **实测为据**：所有“已完成 / 已通过”结论必须有真实 `git diff` 检查与命令执行输出支撑。
 - **最小必要改动**：严格按批准方案落地，清理所有临时过程文件，保持仓库整洁。
