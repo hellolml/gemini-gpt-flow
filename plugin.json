@@ -1,0 +1,11 @@
+{
+  "name": "codex-collab",
+  "displayName": "Codex Collab",
+  "version": "0.1.0",
+  "description": "Gemini 与 Codex 双模式协同编排插件：提供严格触发门禁、完整闭环互审对抗与直通执行模式、全过程人工拍板及 Codex 统一沙箱隔离执行与验收。",
+  "suggestedPrompts": [
+    "@codex-collab 用完整闭环模式重构当前项目的鉴权与权限模块",
+    "@codex-collab 我已有现成方案，先让 Codex 只读审一遍方案再执行",
+    "@codex-collab 按下面方案直通执行并完成验收"
+  ]
+}
