@@ -1,6 +1,6 @@
 ---
 name: gemini-gpt-flow
-description: Gemini × GPT 双模型协同开发编排技能（基于 Antigravity × Codex CLI）。Gemini 站前台负责沟通、规划、假阳性过滤、人话转译与验收；GPT（Codex）站后台负责红队只读审查、根因诊断与沙箱落地。支持完整闭环模式（@gemini-gpt-flow）与口语触发的直通模式（让 Codex 帮我审/查/改…，含审核、先审后执行、纯执行、救急诊断 4 条子路径），并提供可视化配置、环境体检、无侵入快照回滚、运行台账、会话续跑/转交终端与前后端域路由。
+description: Gemini × GPT 双模型协同开发编排技能（基于 Antigravity × Codex CLI）。Gemini 站前台负责沟通、规划、假阳性过滤、人话转译与验收；GPT（Codex）站后台负责红队只读审查、根因诊断与沙箱落地。支持完整闭环模式（@gemini-gpt-flow）与口语触发的直通模式（让 Codex 帮我审/查/改…，含审核、先审后执行、纯执行、救急诊断 4 条子路径），并提供可视化配置、环境体检、无侵入快照回滚、运行看板、会话续跑/转交终端与前后端域路由。
 ---
 
 # Gemini × GPT Flow 协同编排指南（v0.4.0）
@@ -23,7 +23,7 @@ description: Gemini × GPT 双模型协同开发编排技能（基于 Antigravit
 | 卡 Bug / 单测偶发失败 / 死循环 | `让 Codex 帮我排查/救急：xxx` | **直通 · D 救急诊断** |
 | 配置 | `@gemini-gpt-flow 配置` / `打开设置面板` | **工具模式 · 配置**（第五节） |
 | 体检 | `@gemini-gpt-flow 体检` | **工具模式 · 体检** |
-| 查历史 | `看下最近的互审记录` | **工具模式 · 台账** |
+| 查历史 | `看下最近的互审记录` / `打开运行看板` | **工具模式 · 运行看板** |
 | 反悔 | `回滚刚才 Codex 的改动` | **工具模式 · 回滚** |
 | 续跑 / 接管 | `继续上次任务` / `转交终端` | **工具模式 · 续跑与转交** |
 
@@ -72,14 +72,14 @@ $GGF/scripts/snapshot.sh create --repo "$REPO" --run-id "$RUN_ID"
 - **❌ 假阳性已过滤**：折叠简述误报原因与源码证据。
 **禁止**把原始审稿日志直接甩给用户。
 
-### 5. 过程文件与台账
+### 5. 过程文件与运行看板
 - 过程文件（`codex-plan.md`、`codex-review-r<N>.md`、`gemini-review.md`、`rescue-brief.md`）写入 `/tmp/gemini-gpt-flow/<RUN_ID>/` 或会话 scratch 目录，**绝不提交到业务仓库**。
-- 任务结束（无论成功、失败或用户中止）且 `history.enabled=true` 时，调用 MCP `record_run`（或 `$GGF/scripts/history.py record ...`）写入台账：`run_id`、`mode`（`full-loop` / `direct-review` / `direct-plan-exec` / `direct-exec` / `direct-rescue`）、`repo`、`title`、`status`、`model`、`reasoning_effort`、`review_rounds`、`duration_seconds`、`verified_issues`、`filtered_false_positives`、`session_id`、`snapshot_run_id`、`summary` 及方案/审稿 markdown 正文。
+- 任务结束（无论成功、失败或用户中止）且 `history.enabled=true` 时，调用 MCP `record_run`（或 `$GGF/scripts/history.py record ...`）写入运行看板：`run_id`、`mode`（`full-loop` / `direct-review` / `direct-plan-exec` / `direct-exec` / `direct-rescue`）、`repo`、`title`、`status`、`model`、`reasoning_effort`、`review_rounds`、`duration_seconds`、`verified_issues`、`filtered_false_positives`、`session_id`、`snapshot_run_id`、`summary` 及方案/审稿 markdown 正文。
 
 ### 6. 可恢复会话（`session.persistent=true` 时）
 - 解析出的参数会自动省略 `--ephemeral`。
-- 调用时追加 `--json`，从事件流中提取会话 ID（`thread_id` / `session_id` 字段），写入台账 `session_id`。
-- 未开启时保持 `--ephemeral`，台账中 `session_id` 为空。
+- 调用时追加 `--json`，从事件流中提取会话 ID（`thread_id` / `session_id` 字段），写入运行看板 `session_id`。
+- 未开启时保持 `--ephemeral`，运行看板中 `session_id` 为空。
 
 ### 7. 标准命令模板
 **只读审查 / 诊断：**
@@ -115,7 +115,7 @@ EOF
    - **【门禁 2】** 人话汇报（Codex 发现了什么 / 实际后果 / Gemini 判断 / 方案怎么调 / 需要你拍板什么），**暂停等用户确认**。未收敛且未超轮次 → 回 2a；超轮次或遇到高风险取舍 → 整理选项交用户直接拍板。
 3. **执行（S3）**：确认无其他写模式 Codex 进程 → 打快照（或建 worktree）→ Codex 按方案落地。路由开启时按域**串行**执行：前端子任务由 Gemini 直接写，后端子任务交 Codex。
 4. **Gemini 验收**：亲自 `git status` / `git diff` 对照方案；亲自运行测试/构建/lint；可选 `codex exec review --uncommitted`；轻微问题直接修，较大问题回退 Codex 修后重验。
-5. **汇报与记录**：改动清单、核心变更、实际模型/强度、验证命令与结果、快照 `RUN_ID`（提示可回滚）；写入台账（mode=`full-loop`）。
+5. **汇报与记录**：改动清单、核心变更、实际模型/强度、验证命令与结果、快照 `RUN_ID`（提示可回滚）；写入运行看板（mode=`full-loop`）。
 
 ---
 
@@ -126,21 +126,21 @@ EOF
 2. Codex 以 `-s read-only` 执行红队审查，Prompt 要求「假设代码存在隐蔽缺陷」，注入 `$LENS_PROMPT`（用户口头点名的视角用 `--lenses` 覆盖）。可直接用 `codex exec review` 或自定义 `codex exec` 只读 Prompt。
 3. Gemini 执行**假阳性过滤协议**，按 ✅ / ⚠️ / ❌ 三栏人话汇报。
 4. 询问后续：仅保留报告 / Gemini 顺手小修 / 转 S3 交 Codex 修复（转修复时先打快照）。
-5. 写台账（记录 `verified_issues` 与 `filtered_false_positives`）。
+5. 记录到运行看板（记录 `verified_issues` 与 `filtered_false_positives`）。
 
 ### B. 先审后执行 —— mode=`direct-plan-exec`
 1. 将用户方案整理为 `codex-plan.md`（忠实保留用户决策，只补路径、步骤、验收命令）。
 2. Codex 只读审核：`APPROVED` 且无阻塞 → 直接进 S3；发现阻塞/高风险 → 人话转译后**暂停等用户拍板**。
-3. 打快照 → S3 执行 → 轻量验收（`git diff` + 关键测试 + 可选 uncommitted review）→ 写台账。
+3. 打快照 → S3 执行 → 轻量验收（`git diff` + 关键测试 + 可选 uncommitted review）→ 记录到运行看板。
 
 ### C. 纯执行 —— mode=`direct-exec`
-1. 整理方案 → 打快照 → S3 执行 → 轻量验收 → 写台账。
+1. 整理方案 → 打快照 → S3 执行 → 轻量验收 → 记录到运行看板。
 
 ### D. 救急诊断 —— mode=`direct-rescue`
 1. Gemini 整理 `rescue-brief.md`：复现命令、真实报错日志、相关文件路径、环境信息、**已尝试且无效的排查方向**。
 2. Codex 以 `-s read-only` 独立定位根因，要求输出：根因与因果链证据、最小修复方案、验证方式；**禁止直接改代码**。
 3. Gemini 核验因果链（必要时补跑复现命令），人话汇报「真正原因 + 怎么修 + 风险」→ **用户拍板**。
-4. 确认后打快照 → 修复（小改 Gemini 直接改，较大改动交 Codex S3）→ 复跑复现命令与测试 → 写台账。
+4. 确认后打快照 → 修复（小改 Gemini 直接改，较大改动交 Codex S3）→ 复跑复现命令与测试 → 记录到运行看板。
 
 ---
 
@@ -159,14 +159,14 @@ EOF
 ### 2. 体检
 调用 MCP `run_doctor`（传 `repo`，用户提到网络问题时 `check_network: true`），或运行 `$GGF/scripts/doctor.py --repo "$REPO"`。按 ✓ / ! / ✗ 汇总，并逐条给出修复建议。也可 `open_settings` 并传 `tab: "doctor"`。
 
-### 3. 台账
+### 3. 运行看板
 调用 `list_runs` 列出最近记录（可按 `repo` / `mode` 过滤），`get_run_detail` 查看方案、Gemini 转译与 Codex 原始审稿。也可 `open_settings` 并传 `tab: "history"`。
 
 ### 4. 回滚
-1. 从台账或本轮上下文找到对应 `snapshot_run_id`（未指定时取当前仓库最近一次含快照的记录）。
+1. 从运行看板或本轮上下文找到对应 `snapshot_run_id`（未指定时取当前仓库最近一次含快照的记录）。
 2. 先展示将被撤销的改动（`git status` / `git diff --stat`）以及将删除的新增文件，**获得用户明确确认**。
 3. 执行 `$GGF/scripts/snapshot.sh restore --run-id "<id>"`：删除执行后新增的 untracked 文件 → 还原到基线 HEAD → 重新应用用户执行前已有的未提交改动。
-4. 汇报还原结果，并更新台账 `status=rolled_back`。
+4. 汇报还原结果，并更新运行看板 `status=rolled_back`。
 
 ### 5. 续跑与转交终端
 - **续跑**：`$GGF/scripts/history.py latest-session --repo "$REPO"` 找到最近的 `session_id`，执行 `codex exec resume <session_id>`（附上「继续完成剩余步骤并汇报」的提示），完成后照常验收与记录。

@@ -80,7 +80,7 @@ Gemini 规划 →（你拍板）→ Codex 只读挑刺 + Gemini 过滤误报并�
 | **🧯 无侵入快照 + 一键回滚** | 执行前用 `git stash create` 留底（**不污染你的 `git stash list`**），回滚时只撤销 Codex 的改动，保留你原本未提交的代码。 |
 | **🌳 可选 Worktree 隔离** | 在独立 worktree 里执行，由主控端合回，并规避 macOS 沙箱写 `.git/worktrees/` 锁文件的坑。 |
 | **🩺 一键环境体检** | 检查 Codex CLI 版本、登录状态、配置合法性、环境变量覆盖、插件完整性、Git 状态和网络。 |
-| **📒 运行台账** | 每次任务的模式、模型、轮次、耗时、实锤/误报数量和方案/审稿文档都记录在本地，可在面板里回看。 |
+| **📒 运行看板** | 每次任务的模式、模型、轮次、耗时、实锤/误报数量和方案/审稿文档都记录在本地，可在面板里回看。 |
 | **⏯️ 会话续跑 / 转交终端** | 开启可恢复会话后记录 `session_id`，支持 `codex exec resume` 续跑或 `codex resume` 在终端接管。 |
 | **🧭 前后端域路由（可选）** | 前端/UI 由 Gemini 主写 + Codex 审；后端核心由 Codex 落地 + Gemini 验收。 |
 | **🔒 严格权限隔离** | 审查/诊断固定 `-s read-only`，写入仅在你确认后用 `-s workspace-write`，同仓禁止并发写。 |
@@ -99,7 +99,7 @@ flowchart TD
     Ask -->|同意| Full
     Guard -->|@gemini-gpt-flow + 开发任务| Full[完整闭环模式]
     Guard -->|让 Codex 帮我...| Direct{直通模式}
-    Guard -->|配置 体检 台账 回滚 续跑| Tools[工具模式 / 3-Tab 控制台]
+    Guard -->|配置 体检 看板 回滚 续跑| Tools[工具模式 / 3-Tab 控制台]
 
     Full --> P1[Gemini 规划 codex-plan.md] --> G1{你拍板}
     G1 -->|修改| P1
@@ -117,7 +117,7 @@ flowchart TD
 
     S3[自动快照 / 可选 Worktree] --> EX[Codex 沙箱执行 workspace-write 同仓串行]
     EX --> V[Gemini 验收 git diff + 实测 + 可选 review]
-    V --> Rec([汇报 + 写入运行台账 + 可一键回滚])
+    V --> Rec([汇报 + 记录到运行看板 + 可一键回滚])
 ```
 
 ---
@@ -127,7 +127,7 @@ flowchart TD
 在 Antigravity **左侧栏** 或 **右侧面板 `+` 菜单** 打开 **`Gemini × GPT Flow`**（或说 `@gemini-gpt-flow 打开设置面板`），共 3 个 Tab：
 
 - **模型与策略**：快速预设、模型与推理强度、互审轮次、专项审查视角、自定义条款、快照/Worktree/可恢复会话/域路由开关、分阶段覆盖、实时命令预览。
-- **运行台账**：按模式筛选最近任务，查看 Gemini 人话转译、实施方案、Codex 原始审稿，以及一键转交终端命令。
+- **运行看板**：按模式筛选最近任务，查看 Gemini 人话转译、实施方案、Codex 原始审稿，以及一键转交终端命令。
 - **环境体检**：一键运行体检，绿 / 黄 / 红逐项展示并给出修复建议。
 
 也可以在对话里说 `@gemini-gpt-flow 配置`，用点选卡片完成同样的设置。
@@ -165,7 +165,7 @@ flowchart TD
 | `safety.isolation_mode` | `in_place` 原地串行 / `worktree` 隔离执行 | `in_place` |
 | `session.persistent` | 保留 Codex 会话以支持续跑和转交终端 | `false` |
 | `routing.enabled` | 前后端域智能路由 | `false` |
-| `history` | 本地运行台账开关与保留条数 | `true` / `50` |
+| `history` | 本地运行看板记录开关与保留条数 | `true` / `50` |
 
 环境变量：`GEMINI_GPT_FLOW_MODEL`、`GEMINI_GPT_FLOW_REASONING_EFFORT`、`GEMINI_GPT_FLOW_{REVIEW,EXEC}_{MODEL,EFFORT}`、`GEMINI_GPT_FLOW_MAX_REVIEW_ROUNDS`、`GEMINI_GPT_FLOW_PERSISTENT`、`GEMINI_GPT_FLOW_ISOLATION_MODE`。
 
@@ -186,7 +186,7 @@ $GGF/scripts/doctor.py --repo "$(pwd)" --check-network
 $GGF/scripts/snapshot.sh create  --repo "$(pwd)" --run-id demo
 $GGF/scripts/snapshot.sh restore --run-id demo
 
-# 运行台账
+# 运行看板记录
 $GGF/scripts/history.py list
 $GGF/scripts/history.py latest-session --repo "$(pwd)"
 ```
@@ -240,7 +240,7 @@ gemini-gpt-flow/
 │   ├── resolve-config.sh    # 配置解析
 │   ├── doctor.py            # 环境体检
 │   ├── snapshot.sh          # 快照 / 回滚 / worktree
-│   └── history.py           # 运行台账
+│   └── history.py           # 运行看板存储
 ├── ui/
 │   ├── settings-app.html    # 预构建 3-Tab 控制台
 │   ├── build.sh             # 重新打包脚本
@@ -273,7 +273,7 @@ gemini-gpt-flow/
 <details>
 <summary><b>过程文件会污染业务仓库吗？</b></summary>
 
-不会。方案与审稿写在临时目录，台账存放在 `~/.gemini/config/gemini-gpt-flow-history/`，与业务仓库和插件目录都隔离。
+不会。方案与审稿写在临时目录，运行看板记录存放在 `~/.gemini/config/gemini-gpt-flow-history/`，与业务仓库和插件目录都隔离。
 </details>
 
 <details>

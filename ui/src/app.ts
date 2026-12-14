@@ -447,7 +447,7 @@ async function openRunDetail(runId: string) {
 
 async function fetchHistory() {
   const listEl = $('historyList');
-  listEl.textContent = '正在读取运行台账...';
+  listEl.textContent = '正在读取运行看板...';
   try {
     const modeFilter = ($('historyModeFilter') as HTMLSelectElement).value;
     const args: Record<string, unknown> = { limit: 30 };
@@ -502,7 +502,7 @@ async function fetchHistory() {
       listEl.appendChild(card);
     }
   } catch (err) {
-    listEl.textContent = `加载台账失败：${String(err)}`;
+    listEl.textContent = `加载运行看板失败：${String(err)}`;
   }
 }
 

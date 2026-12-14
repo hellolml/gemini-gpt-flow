@@ -2,7 +2,7 @@
   "name": "gemini-gpt-flow",
   "displayName": "Gemini × GPT Flow",
   "version": "0.4.0",
-  "description": "Gemini × GPT 双模型协同开发插件（Antigravity × Codex CLI）：Gemini 站前台沟通规划、过滤假阳性并人话转译，GPT（Codex）站后台红队审查与沙箱落地。支持完整闭环与口语触发的直通模式（审核/先审后执行/纯执行/救急），内置可视化控制台、环境体检、无侵入快照回滚、运行台账与会话续跑。",
+  "description": "Gemini × GPT 双模型协同开发插件（Antigravity × Codex CLI）：Gemini 站前台沟通规划、过滤假阳性并人话转译，GPT（Codex）站后台红队审查与沙箱落地。支持完整闭环与口语触发的直通模式（审核/先审后执行/纯执行/救急），内置可视化控制台、环境体检、无侵入快照回滚、运行看板与会话续跑。",
   "logo": "assets/logo.svg",
   "author": {
     "name": "hellolml",
