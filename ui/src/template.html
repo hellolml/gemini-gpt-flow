@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gemini × GPT Flow Settings</title>
+  <title>Gemini × GPT Flow Console</title>
   <style>
     :root {
       color-scheme: light dark;
@@ -35,11 +35,11 @@
     }
 
     .container {
-      max-width: 680px;
+      max-width: 720px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     .header {
@@ -47,8 +47,6 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border-primary);
     }
 
     .title-group h1 {
@@ -56,13 +54,10 @@
       font-size: 16px;
       font-weight: 650;
       letter-spacing: -0.01em;
-      display: flex;
-      align-items: center;
-      gap: 8px;
     }
 
     .subtitle {
-      margin: 4px 0 0;
+      margin: 3px 0 0;
       color: var(--text-secondary);
       font-size: 12px;
     }
@@ -70,7 +65,7 @@
     .meta-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       margin-top: 6px;
       font-size: 11px;
       color: var(--text-secondary);
@@ -105,6 +100,41 @@
       border-color: rgba(245, 158, 11, 0.35);
     }
 
+    /* 3-Tab Navigation */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      border-radius: 10px;
+      padding: 4px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 7px 8px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+    }
+
+    .tab-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
     .banner-warn {
       padding: 8px 12px;
       border-radius: 8px;
@@ -129,6 +159,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .card-title {
@@ -137,11 +168,7 @@
       margin: 0;
     }
 
-    .presets {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    .presets { display: flex; flex-wrap: wrap; gap: 6px; }
 
     .preset-btn {
       appearance: none;
@@ -152,37 +179,26 @@
       padding: 4px 9px;
       border-radius: 7px;
       cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
     }
 
-    .preset-btn:hover {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
+    .preset-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
 
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+    .field { display: flex; flex-direction: column; gap: 6px; }
 
     .field-label {
       font-size: 12px;
       font-weight: 500;
-      color: var(--text-primary);
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
 
-    .field-hint {
-      font-size: 11px;
-      color: var(--text-secondary);
-      font-weight: 400;
-    }
+    .field-hint { font-size: 11px; color: var(--text-secondary); font-weight: 400; }
 
     input[type="text"],
-    select {
+    select,
+    textarea {
       width: 100%;
       padding: 7px 10px;
       border-radius: 8px;
@@ -190,21 +206,20 @@
       background: var(--bg-primary);
       color: var(--text-primary);
       font-family: var(--font-ui);
-      font-size: 13px;
+      font-size: 12.5px;
       outline: none;
     }
 
+    textarea { resize: vertical; min-height: 58px; }
+
     input[type="text"]:focus,
-    select:focus {
+    select:focus,
+    textarea:focus {
       border-color: var(--accent);
       box-shadow: 0 0 0 2px var(--accent-soft);
     }
 
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 
     .chip {
       appearance: none;
@@ -224,6 +239,34 @@
       background: var(--accent-soft);
       font-weight: 600;
     }
+
+    .lens-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 7px;
+    }
+
+    .lens-chip {
+      appearance: none;
+      border: 1px solid var(--border-primary);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      border-radius: 9px;
+      padding: 8px 10px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .lens-chip.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .lens-name { font-size: 12px; font-weight: 600; }
+    .lens-desc { font-size: 10.5px; color: var(--text-secondary); }
 
     .segment {
       display: grid;
@@ -260,6 +303,24 @@
       gap: 12px;
     }
 
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-primary);
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
     .stepper {
       display: inline-flex;
       align-items: center;
@@ -281,12 +342,7 @@
       cursor: pointer;
     }
 
-    .step-val {
-      min-width: 20px;
-      text-align: center;
-      font-weight: 600;
-      font-family: var(--font-mono);
-    }
+    .step-val { min-width: 20px; text-align: center; font-weight: 600; font-family: var(--font-mono); }
 
     .toggle-link {
       appearance: none;
@@ -297,18 +353,10 @@
       font-weight: 500;
       padding: 0;
       cursor: pointer;
-      text-align: left;
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    @media (max-width: 520px) {
-      .grid-2 { grid-template-columns: 1fr; }
-    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
 
     .subcard {
       background: var(--bg-primary);
@@ -320,11 +368,7 @@
       gap: 8px;
     }
 
-    .subcard-title {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
+    .subcard-title { font-size: 12px; font-weight: 600; }
 
     .code-box {
       background: var(--bg-primary);
@@ -333,29 +377,14 @@
       padding: 8px 10px;
       font-family: var(--font-mono);
       font-size: 11.5px;
-      color: var(--text-primary);
       overflow-x: auto;
       white-space: nowrap;
     }
 
-    .code-label {
-      font-size: 11px;
-      color: var(--text-secondary);
-      margin-bottom: 4px;
-    }
+    .code-label { font-size: 11px; color: var(--text-secondary); margin-bottom: 4px; }
 
-    .actions {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 4px;
-    }
-
-    .actions-left {
-      display: flex;
-      gap: 8px;
-    }
+    .actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .actions-left { display: flex; gap: 8px; }
 
     .btn {
       appearance: none;
@@ -369,24 +398,108 @@
       color: var(--text-primary);
     }
 
-    .btn:hover:not(:disabled) {
-      border-color: var(--accent);
+    .btn:hover:not(:disabled) { border-color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #0b1120; border-color: transparent; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* History styles */
+    .run-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .run-card {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-primary);
+      border-radius: 9px;
+      padding: 10px 12px;
+      cursor: pointer;
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
 
-    .btn-primary {
-      background: var(--accent);
-      color: #0b1120;
-      border-color: transparent;
+    .run-card:hover { border-color: var(--accent); }
+    .run-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .run-title { font-weight: 600; font-size: 12.5px; }
+    .run-badge {
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .run-meta { font-size: 11px; color: var(--text-secondary); }
+
+    .doc-tabs { display: flex; gap: 6px; }
+    .doc-tab {
+      appearance: none;
+      border: 1px solid var(--border-primary);
+      background: var(--bg-primary);
+      color: var(--text-secondary);
+      border-radius: 7px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .doc-tab.active { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+
+    .md-pre {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-primary);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      max-height: 280px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
     }
 
-    .btn-primary:hover:not(:disabled) {
-      filter: brightness(1.06);
+    .empty-box {
+      padding: 18px;
+      text-align: center;
+      color: var(--text-secondary);
+      background: var(--bg-primary);
+      border: 1px dashed var(--border-primary);
+      border-radius: 9px;
+      font-size: 12px;
     }
 
-    .btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
+    /* Doctor styles */
+    .doctor-overall {
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 12.5px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-primary);
     }
+    .doctor-overall.ok { color: var(--success); border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.1); }
+    .doctor-overall.warn { color: var(--warning); border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.1); }
+    .doctor-overall.error { color: var(--danger); border-color: rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.1); }
+
+    .doc-card {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-primary);
+      border-radius: 9px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .doc-head { display: flex; justify-content: space-between; align-items: center; }
+    .doc-title { font-weight: 600; font-size: 12.5px; }
+    .doc-pill { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+    .doc-pill.ok { color: var(--success); background: rgba(16, 185, 129, 0.14); }
+    .doc-pill.warn { color: var(--warning); background: rgba(245, 158, 11, 0.14); }
+    .doc-pill.error { color: var(--danger); background: rgba(239, 68, 68, 0.14); }
+    .doc-desc { font-size: 12px; color: var(--text-primary); }
+    .doc-hint { font-size: 11px; color: var(--text-secondary); }
 
     .hidden { display: none !important; }
 
@@ -404,14 +517,8 @@
       transition: opacity 0.2s, transform 0.2s;
       border: 1px solid var(--border-primary);
       background: var(--bg-secondary);
-      color: var(--text-primary);
     }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
+    .toast.show { opacity: 1; transform: translateY(0); }
     .toast.ok { border-color: var(--success); color: var(--success); }
     .toast.err { border-color: var(--danger); color: var(--danger); }
     .toast.info { border-color: var(--accent); color: var(--accent); }
@@ -421,8 +528,8 @@
   <div class="container">
     <div class="header">
       <div class="title-group">
-        <h1>Gemini × GPT Flow 设置</h1>
-        <p class="subtitle">可视化配置 GPT（Codex CLI）模型、推理强度与互审轮次，升级插件不丢失</p>
+        <h1>Gemini × GPT Flow 控制台</h1>
+        <p class="subtitle">Gemini 站前台沟通规划验收 · GPT（Codex）站后台红队排雷与沙箱落地</p>
         <div class="meta-row">
           <span class="meta-tag" id="configPath">~/.gemini/config/gemini-gpt-flow.json</span>
           <span class="meta-tag" id="codexDefaultMeta">检测本机 Codex 默认中...</span>
@@ -431,125 +538,247 @@
       <span id="dirtyBadge" class="status-pill synced">已同步</span>
     </div>
 
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" id="tabBtn-settings">模型与策略</button>
+      <button type="button" class="tab-btn" id="tabBtn-history">运行台账</button>
+      <button type="button" class="tab-btn" id="tabBtn-doctor">环境体检</button>
+    </div>
+
     <div id="envBanner" class="banner-warn hidden"></div>
 
-    <section class="card">
-      <div class="card-header">
-        <h2 class="card-title">快速预设</h2>
-        <div class="presets">
-          <button type="button" class="preset-btn" id="presetStrict">极致严谨 (XHigh)</button>
-          <button type="button" class="preset-btn" id="presetBalanced">审核 XHigh · 执行 High</button>
-          <button type="button" class="preset-btn" id="presetAuto">跟随本机 Codex (Auto)</button>
-        </div>
-      </div>
-
-      <div class="field">
-        <label class="field-label" for="modelInput">
-          <span>全局默认 GPT 模型</span>
-          <span class="field-hint">填 auto 则沿用 ~/.codex/config.toml</span>
-        </label>
-        <div class="chips" id="modelChips"></div>
-        <input id="modelInput" type="text" placeholder="例如 gpt-6.2-sol 或 auto" />
-      </div>
-
-      <div class="field">
-        <div class="field-label">
-          <span>全局默认推理强度</span>
-          <span class="field-hint">model_reasoning_effort</span>
-        </div>
-        <div class="segment" id="effortSegment"></div>
-      </div>
-
-      <div class="row-between">
-        <div>
-          <div class="field-label">最大互审对抗轮次</div>
-          <div class="field-hint">超过轮次仍未收敛时自动暂停交由你直接拍板</div>
-        </div>
-        <div class="stepper">
-          <button type="button" class="step-btn" id="roundsMinus">−</button>
-          <span class="step-val" id="roundsValue">3</span>
-          <button type="button" class="step-btn" id="roundsPlus">+</button>
-        </div>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="card-header">
-        <h2 class="card-title">分阶段差异化配置 & 附加参数</h2>
-        <button type="button" class="toggle-link" id="stageToggle" aria-expanded="false">
-          <span id="stageToggleLabel">展开分阶段覆盖（可选）</span>
-        </button>
-      </div>
-
-      <div id="stagePanel" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
-        <div class="grid-2">
-          <div class="subcard">
-            <div class="subcard-title">审核阶段（read-only）</div>
-            <div class="field">
-              <label class="field-label" for="reviewModelInput">模型覆盖</label>
-              <input id="reviewModelInput" type="text" placeholder="留空继承全局模型" />
-            </div>
-            <div class="field">
-              <label class="field-label" for="reviewEffortSelect">强度覆盖</label>
-              <select id="reviewEffortSelect">
-                <option value="">继承全局强度</option>
-                <option value="low">low</option>
-                <option value="medium">medium</option>
-                <option value="high">high</option>
-                <option value="xhigh">xhigh</option>
-                <option value="auto">auto (跟随本机)</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="subcard">
-            <div class="subcard-title">执行阶段（workspace-write）</div>
-            <div class="field">
-              <label class="field-label" for="execModelInput">模型覆盖</label>
-              <input id="execModelInput" type="text" placeholder="留空继承全局模型" />
-            </div>
-            <div class="field">
-              <label class="field-label" for="execEffortSelect">强度覆盖</label>
-              <select id="execEffortSelect">
-                <option value="">继承全局强度</option>
-                <option value="low">low</option>
-                <option value="medium">medium</option>
-                <option value="high">high</option>
-                <option value="xhigh">xhigh</option>
-                <option value="auto">auto (跟随本机)</option>
-              </select>
-            </div>
+    <!-- TAB 1: SETTINGS -->
+    <div id="tabPane-settings" class="tab-pane">
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">模型与推理强度</h2>
+          <div class="presets">
+            <button type="button" class="preset-btn" id="presetStrict">极致严谨</button>
+            <button type="button" class="preset-btn" id="presetBalanced">审 XHigh · 写 High</button>
+            <button type="button" class="preset-btn" id="presetAuto">跟随本机 Auto</button>
           </div>
         </div>
 
         <div class="field">
-          <label class="field-label" for="extraArgsInput">
-            <span>附加 Codex 参数（extra_args）</span>
-            <span class="field-hint">可选，空格分隔</span>
+          <label class="field-label" for="modelInput">
+            <span>全局默认 GPT 模型</span>
+            <span class="field-hint">填 auto 沿用 ~/.codex/config.toml</span>
           </label>
-          <input id="extraArgsInput" type="text" placeholder="例如 --skip-git-repo-check" />
+          <div class="chips" id="modelChips"></div>
+          <input id="modelInput" type="text" placeholder="例如 gpt-6.2-sol 或 auto" />
         </div>
-      </div>
-    </section>
 
-    <section class="card">
-      <h2 class="card-title">实时命令预览</h2>
-      <div>
-        <div class="code-label">只读审核（阶段 2a / 直通先审）</div>
-        <div class="code-box" id="previewReview"></div>
-      </div>
-      <div>
-        <div class="code-label">受控执行（阶段 S3）</div>
-        <div class="code-box" id="previewExec"></div>
-      </div>
-    </section>
+        <div class="field">
+          <div class="field-label">
+            <span>全局默认推理强度</span>
+            <span class="field-hint">model_reasoning_effort</span>
+          </div>
+          <div class="segment" id="effortSegment"></div>
+        </div>
 
-    <div class="actions">
-      <div class="actions-left">
-        <button type="button" class="btn" id="reloadBtn">重新读取</button>
-        <button type="button" class="btn" id="resetBtn">恢复默认</button>
+        <div class="row-between">
+          <div>
+            <div class="field-label">最大互审对抗轮次</div>
+            <div class="field-hint">超轮次未收敛时自动暂停交由你直接拍板</div>
+          </div>
+          <div class="stepper">
+            <button type="button" class="step-btn" id="roundsMinus">−</button>
+            <span class="step-val" id="roundsValue">3</span>
+            <button type="button" class="step-btn" id="roundsPlus">+</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">专项审查视角（Review Lenses）</h2>
+          <span class="field-hint">勾选后自动注入红队/只读审查 Prompt</span>
+        </div>
+        <div class="lens-grid" id="lensChips"></div>
+        <div class="field">
+          <label class="field-label" for="customRulesInput">
+            <span>自定义审查条款（每行一条，可选）</span>
+          </label>
+          <textarea id="customRulesInput" placeholder="例如：所有对外 HTTP 接口必须有幂等键校验"></textarea>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">安全快照、会话与路由策略</h2>
+        <div class="toggle-row">
+          <div>
+            <div class="field-label">执行前自动安全快照（推荐开启）</div>
+            <div class="field-hint">基于 git stash create 无侵入留底，不污染 stash 列表，随时一键回滚</div>
+          </div>
+          <input type="checkbox" id="autoSnapshotToggle" />
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="field-label">执行隔离模式</div>
+            <div class="field-hint">worktree 模式下由主控端合回，自动避开 macOS 沙箱锁目录坑</div>
+          </div>
+          <select id="isolationSelect" style="width: 170px;">
+            <option value="in_place">原地串行写（默认）</option>
+            <option value="worktree">独立 Worktree 隔离</option>
+          </select>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="field-label">可恢复会话模式（Resume / Transfer）</div>
+            <div class="field-hint">开启后省略 --ephemeral 并记录 session_id，支持中断续跑与转交终端</div>
+          </div>
+          <input type="checkbox" id="persistentToggle" />
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="field-label">前后端域智能路由</div>
+            <div class="field-hint">前端/UI 由 Gemini 主写 + Codex 审；后端核心由 Codex 落地 + Gemini 验</div>
+          </div>
+          <input type="checkbox" id="routingToggle" />
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">分阶段差异化配置 & 附加参数</h2>
+          <button type="button" class="toggle-link" id="stageToggle" aria-expanded="false">
+            <span id="stageToggleLabel">展开分阶段覆盖 & 附加参数</span>
+          </button>
+        </div>
+
+        <div id="stagePanel" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="grid-2">
+            <div class="subcard">
+              <div class="subcard-title">审核阶段（read-only）</div>
+              <div class="field">
+                <label class="field-label" for="reviewModelInput">模型覆盖</label>
+                <input id="reviewModelInput" type="text" placeholder="留空继承全局" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="reviewEffortSelect">强度覆盖</label>
+                <select id="reviewEffortSelect">
+                  <option value="">继承全局强度</option>
+                  <option value="low">low</option>
+                  <option value="medium">medium</option>
+                  <option value="high">high</option>
+                  <option value="xhigh">xhigh</option>
+                  <option value="auto">auto</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="subcard">
+              <div class="subcard-title">执行阶段（workspace-write）</div>
+              <div class="field">
+                <label class="field-label" for="execModelInput">模型覆盖</label>
+                <input id="execModelInput" type="text" placeholder="留空继承全局" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="execEffortSelect">强度覆盖</label>
+                <select id="execEffortSelect">
+                  <option value="">继承全局强度</option>
+                  <option value="low">low</option>
+                  <option value="medium">medium</option>
+                  <option value="high">high</option>
+                  <option value="xhigh">xhigh</option>
+                  <option value="auto">auto</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="extraArgsInput">
+              <span>附加 Codex 参数（extra_args）</span>
+              <span class="field-hint">空格分隔</span>
+            </label>
+            <input id="extraArgsInput" type="text" placeholder="例如 --skip-git-repo-check" />
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">实时命令预览</h2>
+        <div>
+          <div class="code-label">只读审核（红队审查 / 互审阶段）</div>
+          <div class="code-box" id="previewReview"></div>
+        </div>
+        <div>
+          <div class="code-label">受控执行（阶段 S3）</div>
+          <div class="code-box" id="previewExec"></div>
+        </div>
+      </section>
+
+      <div class="actions">
+        <div class="actions-left">
+          <button type="button" class="btn" id="reloadBtn">重新读取</button>
+          <button type="button" class="btn" id="resetBtn">恢复默认</button>
+        </div>
+        <button type="button" class="btn btn-primary" id="saveBtn">保存配置</button>
       </div>
-      <button type="button" class="btn btn-primary" id="saveBtn">保存配置</button>
+    </div>
+
+    <!-- TAB 2: RUN HISTORY -->
+    <div id="tabPane-history" class="tab-pane hidden">
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">最近协作与审查记录</h2>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <select id="historyModeFilter" style="width:150px;">
+              <option value="">全部模式</option>
+              <option value="full-loop">完整闭环</option>
+              <option value="direct-review">直通 · 红队审查</option>
+              <option value="direct-plan-exec">直通 · 先审后执行</option>
+              <option value="direct-exec">直通 · 纯执行</option>
+              <option value="direct-rescue">直通 · 救急诊断</option>
+            </select>
+            <button type="button" class="btn" id="historyRefreshBtn">刷新</button>
+          </div>
+        </div>
+        <div id="historyList" class="run-list"></div>
+      </section>
+
+      <section id="historyDetail" class="card hidden">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="detailTitle">任务详情</h2>
+            <div class="field-hint" id="detailSub"></div>
+          </div>
+          <button type="button" class="btn" id="closeDetailBtn">关闭详情</button>
+        </div>
+
+        <div id="detailResumeBox" class="hidden">
+          <div class="code-label">一键转交终端接管命令</div>
+          <div class="code-box" id="detailResumeCmd"></div>
+        </div>
+
+        <div class="doc-tabs">
+          <button type="button" class="doc-tab active" id="docTab-gemini">Gemini 人话转译</button>
+          <button type="button" class="doc-tab" id="docTab-plan">实施方案</button>
+          <button type="button" class="doc-tab" id="docTab-codex">Codex 原始审稿</button>
+        </div>
+        <pre class="md-pre" id="detailContent"></pre>
+      </section>
+    </div>
+
+    <!-- TAB 3: DOCTOR -->
+    <div id="tabPane-doctor" class="tab-pane hidden">
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">一键环境体检（Doctor）</h2>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;">
+              <input type="checkbox" id="doctorNetworkCheck" />
+              <span>同时检测网络</span>
+            </label>
+            <button type="button" class="btn btn-primary" id="runDoctorBtn">重新体检</button>
+          </div>
+        </div>
+        <div id="doctorOverall" class="doctor-overall">等待运行体检...</div>
+        <div id="doctorResults" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </section>
     </div>
   </div>
 

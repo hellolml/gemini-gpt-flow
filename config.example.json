@@ -10,5 +10,23 @@
     "model": "",
     "reasoning_effort": ""
   },
-  "extra_args": []
+  "extra_args": [],
+  "review_lenses": [],
+  "custom_review_rules": [],
+  "safety": {
+    "auto_snapshot": true,
+    "isolation_mode": "in_place"
+  },
+  "session": {
+    "persistent": false
+  },
+  "routing": {
+    "enabled": false,
+    "frontend_owner": "gemini",
+    "backend_owner": "codex"
+  },
+  "history": {
+    "enabled": true,
+    "max_entries": 50
+  }
 }

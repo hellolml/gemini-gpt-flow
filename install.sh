@@ -55,8 +55,11 @@ install_copy() {
     [ -f "${SCRIPT_DIR}/ui/settings-app.html" ] && cp "${SCRIPT_DIR}/ui/settings-app.html" "${TARGET_DIR}/ui/"
   fi
   [ -d "${SCRIPT_DIR}/assets" ] && cp -R "${SCRIPT_DIR}/assets" "${TARGET_DIR}/"
-  [ -f "${TARGET_DIR}/scripts/resolve-config.sh" ] && chmod +x "${TARGET_DIR}/scripts/resolve-config.sh"
+  if [ -d "${TARGET_DIR}/scripts" ]; then
+    find "${TARGET_DIR}/scripts" -type f \( -name '*.sh' -o -name '*.py' \) -exec chmod +x {} +
+  fi
   [ -f "${TARGET_DIR}/mcp/server.py" ] && chmod +x "${TARGET_DIR}/mcp/server.py"
+  find "${TARGET_DIR}" -name '__pycache__' -type d -prune -exec rm -rf {} + 2>/dev/null || true
   echo "✓ Installed ${PLUGIN_NAME} to ${TARGET_DIR}"
 }
 
@@ -88,8 +91,10 @@ fi
 
 echo ""
 echo "Done! Start a new turn in Antigravity:"
-echo "  - Mention @gemini-gpt-flow to run the dual-model workflow"
-echo "  - Open the visual settings panel from the sidebar / '+' pane menu, or ask '@gemini-gpt-flow 设置'"
+echo "  - '@gemini-gpt-flow 帮我重构 xxx'   -> full loop workflow"
+echo "  - '让 Codex 帮我审一下当前改动'       -> direct mode (review / plan+exec / exec / rescue)"
+echo "  - Open 'Gemini × GPT Flow' console from the sidebar / '+' pane menu"
+echo "  - Run doctor: ${TARGET_DIR}/scripts/doctor.py"
 if [ ! -f "${USER_CONFIG}" ]; then
   echo "  - Or run: ${TARGET_DIR}/scripts/resolve-config.sh --init"
 fi
